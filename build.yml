@@ -1,0 +1,31 @@
+# Builds the project on GitHub's servers, runs the tests and saves the executable JAR.
+name: Build and test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build and run tests
+        run: mvn -B clean package
+
+      - name: Save the executable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: electricity-bill-calculator-jar
+          path: target/electricity-bill-calculator.jar
