@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tariff Rates')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar(${activePage})}"></header>
+
+<main class="container section">
+    <h1 class="page-title">Sample Tariff Rates</h1>
+    <div class="notice">
+        These are <strong>sample rates</strong> created for this college project. They are <em>not</em> official
+        tariffs of any electricity board. In the Java code they are stored in the calculator classes,
+        so they can be changed in one place.
+    </div>
+
+    <div class="tariff-grid">
+        <section class="card" th:each="calculator : ${calculators}">
+            <h2 th:text="${calculator.tariff.name}">Tariff</h2>
+            <div class="table-wrap">
+                <table class="charges">
+                    <thead><tr><th>Units slab</th><th class="num">Rate per unit (Rs.)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="slab : ${calculator.tariff.slabs}">
+                        <td th:text="${slab.label}">1 - 100 units</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(slab.ratePerUnit, 1, 'COMMA', 2, 'POINT')}">4.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul class="facts">
+                <li>Fixed charge: <strong>Rs. <span th:text="${#numbers.formatDecimal(calculator.tariff.fixedCharge, 1, 'COMMA', 2, 'POINT')}">60.00</span></strong> per month</li>
+                <li>Fuel adjustment: <strong>Rs. <span th:text="${#numbers.formatDecimal(calculator.tariff.fuelAdjustmentPerUnit, 1, 'COMMA', 2, 'POINT')}">0.25</span></strong> per unit</li>
+                <li>Electricity duty: <strong><span th:text="${calculator.tariff.dutyPercent}">5</span>%</strong> of energy charges</li>
+                <li th:if="${calculator.specialRuleNote != null}" th:text="${calculator.specialRuleNote}">Special rule</li>
+            </ul>
+        </section>
+    </div>
+
+    <section class="card formula">
+        <h2>Bill formula</h2>
+        <p><strong>Total payable</strong> = Energy charges (sum of all slabs) + Fixed charge + Fuel adjustment + Electricity duty (+ minimum bill adjustment for commercial connections).</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

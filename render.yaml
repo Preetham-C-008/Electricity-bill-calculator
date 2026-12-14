@@ -1,0 +1,7 @@
+# Render Blueprint: tells Render how to build and run this project.
+services:
+  - type: web
+    name: electricity-bill-calculator
+    runtime: docker          # Render has no built-in Java runtime, so it builds the Dockerfile
+    plan: free
+    healthCheckPath: /

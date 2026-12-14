@@ -1,0 +1,31 @@
+PASS  1  Domestic 250 units total = 1487.50
+PASS  1  Domestic 250 units energy = 1300.00
+PASS  2  Commercial 600 units total = 6684.75
+PASS  3  Domestic 0 units total (fixed charge only) = 60.00
+PASS  3  Domestic 0 units has no slab rows = 0
+PASS  3  Commercial 0 units total (minimum bill) = 500.00
+PASS  7  Domestic 100 units = 505.00
+PASS  7  Domestic 101 units = 511.03
+PASS  7  Domestic 200 units = 1107.50
+PASS  7  Domestic 301 units = 1876.68
+PASS  7  Commercial 50 units = 551.50
+PASS  7  Commercial 51 units = 561.17
+PASS  7  Commercial 43 units (still minimum bill) = 500.00
+PASS  7  Commercial 44 units (first above minimum) = 503.32
+PASS  7  Commercial 500 units = 5391.25
+PASS  7  Commercial 501 units = 5404.19
+PASS  8  Repeated calculation gives same answer = 505.00
+PASS  8  Polymorphism: domestic 10 units = 104.50
+PASS  8  Polymorphism: commercial 10 units = 500.00
+PASS  4  Negative previous reading = Previous meter reading cannot be negative.
+PASS  4  Negative current reading = Current meter reading cannot be negative.
+PASS  5  Current lower than previous = Current reading (50) cannot be lower than previous reading (100).
+PASS  6  Empty name = Consumer name cannot be empty.
+PASS  6  Null name = Consumer name cannot be empty.
+PASS  6  Empty consumer ID = Consumer ID cannot be empty.
+PASS  6  Missing connection type = Please select a connection type.
+PASS  6  Bad characters in ID = Consumer ID may contain only letters, digits, '-', '_' and '/' (maximum 30 characters).
+PASS     Overloaded constructor default type = Domestic
+
+Passed: 28   Failed: 0
+CROSS-CHECK: Java == Python for all 2002 cases (0 to 1000 units, both types)

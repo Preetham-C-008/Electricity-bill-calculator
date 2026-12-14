@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Calculate Bill')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar(${activePage})}"></header>
+
+<main class="container section">
+    <h1 class="page-title no-print">Calculate Electricity Bill</h1>
+
+    <div class="layout">
+        <!-- ============ INPUT FORM ============ -->
+        <section class="card form-card no-print" aria-labelledby="form-heading">
+            <h2 id="form-heading">Consumer &amp; meter details</h2>
+
+            <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Error message</div>
+
+            <form id="bill-form" th:action="@{/calculator}" th:object="${form}" method="post" novalidate>
+                <fieldset>
+                    <legend>Consumer details</legend>
+                    <div class="field">
+                        <label for="consumerName">Consumer name</label>
+                        <input type="text" th:field="*{consumerName}" maxlength="60" autocomplete="off"
+                               placeholder="e.g. Asha Rao" required>
+                    </div>
+                    <div class="field">
+                        <label for="consumerId">Consumer ID</label>
+                        <input type="text" th:field="*{consumerId}" maxlength="30" autocomplete="off"
+                               placeholder="e.g. DOM-1001" required>
+                    </div>
+                    <div class="field">
+                        <span class="label">Connection type</span>
+                        <div class="choices">
+                            <label class="choice" th:each="type : ${connectionTypes}">
+                                <input type="radio" th:field="*{connectionType}" th:value="${type.name()}">
+                                <span th:text="${type.displayName}">Domestic</span>
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Meter details</legend>
+                    <div class="row">
+                        <div class="field">
+                            <label for="previousReading">Previous reading</label>
+                            <input type="text" th:field="*{previousReading}" inputmode="numeric"
+                                   autocomplete="off" maxlength="10" placeholder="e.g. 1000" required>
+                        </div>
+                        <div class="field">
+                            <label for="currentReading">Current reading</label>
+                            <input type="text" th:field="*{currentReading}" inputmode="numeric"
+                                   autocomplete="off" maxlength="10" placeholder="e.g. 1250" required>
+                        </div>
+                    </div>
+                    <p class="units-live" id="units-live" aria-live="polite"></p>
+                </fieldset>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Calculate Bill</button>
+                    <button type="button" class="btn btn-secondary" data-reset>Reset</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ============ RESULT ============ -->
+        <section class="card result-card" aria-live="polite">
+            <div class="placeholder no-print" th:if="${bill == null}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+                <h2>Your bill will appear here</h2>
+                <p class="muted">Fill in the details and press <strong>Calculate Bill</strong>.</p>
+            </div>
+
+            <div th:if="${bill != null}" class="fade-in">
+                <article id="bill" class="bill">
+                    <header class="bill-head">
+                        <h2>ELECTRICITY BOARD</h2>
+                        <p>Electricity Bill &middot; <span th:text="${bill.consumer.connectionType.displayName}">Domestic</span> connection</p>
+                        <p class="muted">Bill date: <span th:text="${bill.billDateText}">01 Jan 2026</span></p>
+                    </header>
+
+                    <div class="bill-info">
+                        <dl>
+                            <dt>Consumer name</dt><dd th:text="${bill.consumer.name}">Name</dd>
+                            <dt>Consumer ID</dt><dd th:text="${bill.consumer.consumerId}">ID</dd>
+                            <dt>Connection type</dt><dd th:text="${bill.consumer.connectionType.displayName}">Domestic</dd>
+                            <dt>Tariff applied</dt><dd th:text="${bill.tariffName}">Tariff</dd>
+                        </dl>
+                        <dl>
+                            <dt>Previous reading</dt><dd th:text="${bill.meterReading.previousReading}">0</dd>
+                            <dt>Current reading</dt><dd th:text="${bill.meterReading.currentReading}">0</dd>
+                            <dt>Units consumed</dt><dd><strong th:text="${bill.meterReading.unitsConsumed}">0</strong> units</dd>
+                        </dl>
+                    </div>
+
+                    <p class="info-line" th:if="${bill.meterReading.zeroConsumption}">
+                        No units were consumed in this period, so there are no energy charges.
+                        Only the fixed charge (and any minimum bill adjustment) applies.
+                    </p>
+
+                    <div class="table-wrap">
+                        <table class="charges">
+                            <thead>
+                            <tr><th>Description</th><th>Calculation</th><th class="num">Amount (Rs.)</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr class="group"><td colspan="3">Energy charges (slab-wise)</td></tr>
+                            <tr th:each="line : ${bill.slabCharges}">
+                                <td th:text="${line.description}">1 - 100 units</td>
+                                <td th:text="${line.basis}">100 units x Rs. 4.00</td>
+                                <td class="num" th:text="${#numbers.formatDecimal(line.amount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(bill.slabCharges)}">
+                                <td colspan="2">No units consumed</td><td class="num">0.00</td>
+                            </tr>
+                            <tr class="subtotal">
+                                <td colspan="2">Total energy charges</td>
+                                <td class="num" th:text="${#numbers.formatDecimal(bill.energyCharges, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            </tr>
+
+                            <tr class="group"><td colspan="3">Fixed charges</td></tr>
+                            <tr class="subtotal">
+                                <td colspan="2">Fixed charge (per month)</td>
+                                <td class="num" th:text="${#numbers.formatDecimal(bill.fixedCharges, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            </tr>
+
+                            <tr class="group"><td colspan="3">Other applicable charges</td></tr>
+                            <tr th:each="line : ${bill.otherCharges}">
+                                <td th:text="${line.description}">Fuel adjustment charge</td>
+                                <td th:text="${line.basis}">100 units x Rs. 0.25</td>
+                                <td class="num" th:text="${#numbers.formatDecimal(line.amount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            </tr>
+                            <tr class="subtotal">
+                                <td colspan="2">Total other charges</td>
+                                <td class="num" th:text="${#numbers.formatDecimal(bill.otherChargesTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr class="total">
+                                <td colspan="2">TOTAL PAYABLE</td>
+                                <td class="num" th:text="'Rs. ' + ${#numbers.formatDecimal(bill.totalPayable, 1, 'COMMA', 2, 'POINT')}">Rs. 0.00</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <p class="bill-note">Sample tariff for academic use. This is not an official electricity bill.</p>
+                </article>
+
+                <div class="actions no-print result-actions">
+                    <button type="button" class="btn btn-primary" data-print>Print Bill</button>
+                    <a class="btn btn-secondary" th:href="@{/calculator}">Generate New Bill</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

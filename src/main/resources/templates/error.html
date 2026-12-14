@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Page not available')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('none')}"></header>
+<main class="container section">
+    <div class="card error-card">
+        <h1>Sorry, this page is not available</h1>
+        <p class="muted">Error <span th:text="${status}">404</span>. The page may not exist or something went wrong on the server.</p>
+        <p><a class="btn btn-primary" th:href="@{/}">Back to Home</a> <a class="btn btn-secondary" th:href="@{/calculator}">Open Calculator</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

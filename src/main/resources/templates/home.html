@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar(${activePage})}"></header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-text fade-in">
+                <p class="eyebrow">Java &middot; Spring Boot &middot; Object-Oriented Programming</p>
+                <h1>Electricity Bill Calculator</h1>
+                <p class="lead">
+                    A web application that turns your meter readings into a clear, slab-wise electricity bill.
+                    Every calculation is done by Java classes written with object-oriented principles.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" th:href="@{/calculator}">Calculate Bill</a>
+                    <a class="btn btn-secondary" th:href="@{/tariffs}">View Tariff Rates</a>
+                </div>
+            </div>
+            <aside class="hero-card fade-in" aria-label="Example of slab billing">
+                <h2>How slabs work</h2>
+                <p class="muted">Each block of units is charged at its own rate (sample domestic rates):</p>
+                <table class="mini-table">
+                    <tr><td>First 100 units</td><td class="num">Rs. 4.00</td></tr>
+                    <tr><td>Next 100 units</td><td class="num">Rs. 5.50</td></tr>
+                    <tr><td>Next 100 units</td><td class="num">Rs. 7.00</td></tr>
+                    <tr><td>Above 300 units</td><td class="num">Rs. 8.50</td></tr>
+                </table>
+            </aside>
+        </div>
+    </section>
+
+    <section class="container section">
+        <h2 class="section-title">How the calculation works</h2>
+        <div class="steps">
+            <div class="step"><span class="step-no">1</span><h3>Enter consumer details</h3>
+                <p>Name, consumer ID and the connection type: Domestic or Commercial.</p></div>
+            <div class="step"><span class="step-no">2</span><h3>Enter meter readings</h3>
+                <p>Units consumed = current reading &minus; previous reading.</p></div>
+            <div class="step"><span class="step-no">3</span><h3>Java applies the tariff</h3>
+                <p>Units are split into slabs. Fixed, fuel adjustment and duty charges are added.</p></div>
+            <div class="step"><span class="step-no">4</span><h3>Get and print the bill</h3>
+                <p>A complete bill with the full breakdown appears. Nothing is saved on the server.</p></div>
+        </div>
+    </section>
+
+    <section class="container section">
+        <div class="notice">
+            <strong>Sample tariffs.</strong> The rates used here are made-up values chosen for this college project.
+            They are <em>not</em> the official tariffs of any electricity board.
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
